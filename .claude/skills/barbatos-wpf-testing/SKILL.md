@@ -38,27 +38,31 @@ feature skill; changing `src/` is `barbatos-package-authoring`.
 
 | Project | `-f` values |
 | --- | --- |
-| `tests/Barbatos.Wpf.Core.UnitTests` | `net8.0-windows10.0.17763.0`, `net10.0-windows10.0.17763.0` (a bare `net10.0-windows` fails with `NETSDK1005`) |
-| `tests/Barbatos.Wpf.Aquarius.UnitTests`, `…AquariusRouter.UnitTests`, `…AquariusValee.UnitTests` | `net8.0-windows`, `net10.0-windows` |
+| `tests/Barbatos.Wpf.Core.UnitTests` | `net8.0-windows10.0.17763.0`, `net10.0-windows10.0.17763.0`, `net11.0-windows10.0.17763.0` (a bare `net10.0-windows` fails with `NETSDK1005`) |
+| `tests/Barbatos.Wpf.Aquarius.UnitTests`, `…AquariusRouter.UnitTests`, `…AquariusValee.UnitTests` | `net8.0-windows`, `net10.0-windows`, `net11.0-windows` |
 
 ```bash
 dotnet test tests/Barbatos.Wpf.Core.UnitTests -f net10.0-windows10.0.17763.0
 dotnet test tests/Barbatos.Wpf.Aquarius.UnitTests -f net8.0-windows --filter "FullyQualifiedName~KeepAliveTests"
 ```
 
-- **A bare `dotnet test` lies** (solution, or a project without `-f`). Both TFMs run in parallel
-  against one real per-user store (`Preferences`/`SecureStorage` under `%LocalAppData%`) and
+- **A bare `dotnet test` lies** (solution, or a project without `-f`). A project's TFMs run in
+  parallel against one real per-user store (`Preferences`/`SecureStorage` under `%LocalAppData%`) and
   process-wide WPF state, so a combined run fails spuriously - and on some machines the full run
   aborts partway, which reads as a false green.
 - **A failure is real only once it reproduces with that class alone, on that one TFM.** Known
   flaky in combination: `Barbatos.Wpf.Core.UnitTests` (the shared per-user store) and Valee's
   `ValeeXamlTests` (STA/`Application` interaction) - different causes, same remedy.
-- Before calling a change done, run every affected project on **both** of its TFMs, one at a time.
+- Before calling a change done, run every affected project on **each** of its TFMs, one at a
+  time.
 - Run Debug (the default). `BuildConfigurationTests.ThisTestAssemblyBuiltDebugIsReportedAsDebug`
   correctly fails under `-c Release`.
 - net9.0 is built by every library but tested by no project: a `#if NET9_0_OR_GREATER` branch is
-  only exercised through the net10 run.
-- `.github/workflows/barbatos-wpf-ci.yml` runs every project on both of its TFMs, one step each,
+  only exercised through the net10 and net11 runs.
+- net11 is the one run on the 11.0 `Microsoft.Extensions.*` line (several of which are part of
+  the .NET 11 shared framework); net8 and net10 run on the 10.0 line (`Directory.Packages.props`
+  versions them per TFM). A failure on net11 alone can be the dependency, not the runtime.
+- `.github/workflows/barbatos-wpf-ci.yml` runs every project on each of its TFMs, one step each,
   on pull requests and pushes to `main`, with `--blame-crash` and an 8-minute hang collector. The
   release workflow strips `/tests/` and runs none, so a green release says nothing about tests:
   look at the CI run for that commit.
@@ -275,7 +279,7 @@ the platform interfaces and `Router`'s window-free pipeline exist partly so test
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Passes alone, fails in a full or solution run | Both TFMs and many classes against one per-user store / process-wide state | Rerun that class alone on one TFM; only that result counts |
+| Passes alone, fails in a full or solution run | Several TFMs and many classes against one per-user store / process-wide state | Rerun that class alone on one TFM; only that result counts |
 | Run stops partway, fewer tests reported, host crashed | Concurrent STA windows (parallelism), or a synchronous throw from `Loaded` inside WPF's render pipeline | Keep `ParallelMode.None` in WPF suites; `--blame-crash`; the library must defer that throw with `BeginInvoke` and a test must pin it ([pattern](patterns.md#a-deferred-failure-through-dispatcherunhandledexception)) |
 | `InvalidOperationException`: "The calling thread must be STA" | WPF object built on the xUnit thread | `StaThread.Run` |
 | Only the first `Application` test works; later ones never see posted work | `Application.Current` created on a short-lived `StaThread.Run` thread | `TestApplication.Invoke` for every `Application`-touching test |
@@ -300,7 +304,7 @@ the platform interfaces and `Router`'s window-free pipeline exist partly so test
   `NoWarn` `CS8002;SA0001`, and keeps `Directory.Build.targets` from strong-name signing it in a
   SourceLink build. A project named otherwise is built as a library - setting `IsTestProject` in
   its own `.csproj` comes too late to change that.
-- `.csproj`: `TargetFrameworks` `net8.0-windows;net10.0-windows` (SDK-suffixed
+- `.csproj`: `TargetFrameworks` `net8.0-windows;net10.0-windows;net11.0-windows` (SDK-suffixed
   `…windows10.0.17763.0` when it references Core), `UseWPF`, `IsPackable=false`,
   `IsTestProject=true`, `OutputType=Exe` with the existing comment (xUnit.net v3 test projects are
   self-hosting executables). `PackageReference`s without versions: `coverlet.collector`,
@@ -328,7 +332,7 @@ the platform interfaces and `Router`'s window-free pipeline exist partly so test
 - [ ] Statics restored; store keys unique and removed; no environment variables touched.
 - [ ] Core feature: fake platform registered before `ConfigureXxx`; default-off and config-over-code pinned.
 - [ ] Leak test: `NoInlining` helper, rooted owner, `AssertAlive` control.
-- [ ] The class run alone on both TFMs of its project, then the whole project per TFM.
+- [ ] The class run alone on each TFM of its project, then the whole project per TFM.
 
 ## Related skills
 

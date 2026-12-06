@@ -117,8 +117,24 @@ When code is ported (not just its API shape) from another project, its notice be
 
 - `ManagePackageVersionsCentrally` is on: every `PackageVersion` lives in
   `Directory.Packages.props` (sample and test packages too), a `PackageReference` never carries
-  `Version=`. `CentralPackageTransitivePinningEnabled` is off. One version applies to all three
-  TFMs - there are no per-TFM conditions.
+  `Version=`. `CentralPackageTransitivePinningEnabled` is off.
+- **One version for every TFM, except the packages that ship with each .NET release.**
+  `Microsoft.Extensions.*`, `Microsoft.AspNetCore.SignalR.Client` and `System.Management` sit in
+  two `ItemGroup`s conditioned on `IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0')`:
+  11.0 for net11, the newest 10.0 patch for net8-net10. Their 11.0 packages ship only `net10.0`,
+  `net11.0` and `netstandard2.0` builds (SignalR: `net11.0` and `netstandard2.0`), so net8/net9
+  would fall back to `netstandard2.0` and every consumer would see the packages'
+  "doesn't support net8.0 and has not been tested with it" warning. The conditions are on items,
+  not properties, because items are evaluated after the project body - a single-target sample's
+  own `<TargetFramework>` is visible to them; restore resolves `PackageVersion` per TFM. A new
+  package of the family goes into both groups.
+- `Microsoft.SourceLink.GitHub` stays on 10.0 for the same reason: its 11.0 line pulls
+  `System.IO.Hashing` 11.0 into the net8/net9 builds, which raises that warning.
+- On net11 the SDK prunes every package the .NET 11 shared framework already contains
+  (`DependencyInjection.Abstractions`, `Options`, `Logging.Abstractions`,
+  `Hosting.Abstractions`, `Diagnostics.Abstractions`, ...): they stay referenced in the
+  `.csproj` for net8-net10 but never appear in the net11 dependency group of a `.nupkg`. So
+  Aquarius and Router depend on `CommunityToolkit.Mvvm` alone on net11.
 - `NuGetAudit` is on at level `moderate`: a vulnerable package warns at restore.
 - `Microsoft.Extensions.AI`, `.AI.Abstractions` and `.AI.OpenAI` are pinned to the floor
   `ModelContextProtocol.Core` depends on; the comment above them names it. Bump them together.
@@ -129,7 +145,7 @@ When code is ported (not just its API shape) from another project, its notice be
 | Package | Package references | Project references |
 | --- | --- | --- |
 | Core | `Anthropic`, `Castle.Core`, `CommunityToolkit.Mvvm`, `Microsoft.Agents.AI`, `Microsoft.AspNetCore.SignalR.Client`, `Microsoft.Extensions.AI*`, `Microsoft.Extensions.Configuration` + `.Binder` + `.EnvironmentVariables` (not `.Json` - apps add it), `.DependencyInjection`, `.Diagnostics.Abstractions`, `.FileProviders.Physical`, `.Hosting.Abstractions`, `.Logging`, `.Options*`, `Microsoft.Toolkit.Uwp.Notifications`, `ModelContextProtocol.Core`, `OpenAI`, `System.ClientModel`, `System.Management` | - |
-| Aquarius | `CommunityToolkit.Mvvm`, `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Options` | - |
+| Aquarius | `CommunityToolkit.Mvvm`, `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Options` (the last two pruned on net11, where the framework has them) | - |
 | AquariusRouter | same three as Aquarius | Aquarius |
 | AquariusValee | `CommunityToolkit.Mvvm` (DI types arrive through Aquarius) | Aquarius |
 
@@ -161,7 +177,7 @@ Before adding a code, try annotating instead: a generic parameter that gets cons
 | Step | What it does |
 | --- | --- |
 | Trigger | `release: types: [published]`, or `workflow_dispatch` from the Actions tab (runs against whichever branch is picked) |
-| 1. SDK | `actions/setup-dotnet@v4` with `dotnet-version: 10.x`, plus `microsoft/setup-msbuild@v2` |
+| 1. SDK | `actions/setup-dotnet@v4` with `dotnet-version: 11.x` (the oldest SDK that builds net11), plus `microsoft/setup-msbuild@v2` |
 | 2. Key | "Fetch the certificate": base64-decodes `secrets.STRONG_NAME_KEY` into `src\barbatos.snk`; fails if the secret is empty or decodes to nothing |
 | 3. Login | `NuGet/login@v1` - nuget.org trusted publishing over OIDC; it hands the push steps a short-lived key, so no long-lived API key is stored. The nuget.org policy identifies the workflow (and environment), so renaming this file or the `production` environment breaks it |
 | 4. Trim the solution | Regex-removes the `/samples/` and `/tests/` `<Folder>` blocks from `Barbatos.Wpf.slnx`. A project missing from the solution is never built or pushed; one in any folder other than `/samples/` or `/tests/` is built in Release with signing on |
@@ -198,7 +214,7 @@ nuget.org the push is skipped and the run still succeeds.
 A new package is a maintainer decision - ask before starting.
 
 1. `src/Barbatos.Wpf.Xyz/Barbatos.Wpf.Xyz.csproj`, shaped like `Barbatos.Wpf.Aquarius.csproj`:
-   `PackageId`, `TargetFrameworks` (`net10.0-windows;net9.0-windows;net8.0-windows`, or Core's
+   `PackageId`, `TargetFrameworks` (`net11.0-windows;net10.0-windows;net9.0-windows;net8.0-windows`, or Core's
    SDK-suffixed form if it needs WinRT), `GeneratePackageOnBuild`, `UseWPF`, a wholesale
    `CommonTags` with its comment, `Description`, `RootNamespace`, `PackageIconSourceFile`, a
    commented `NoWarn`. The name must not contain `Test`.
@@ -211,9 +227,9 @@ A new package is a maintainer decision - ask before starting.
 5. DI entry point: `AddXyz`/`UseXyz` (Aquarius family) or `ConfigureXyz` (Core-dependent).
 6. Add the project under the `/src/` folder of `Barbatos.Wpf.slnx` - that is what CI builds and
    pushes.
-7. `tests/Barbatos.Wpf.Xyz.UnitTests` (TFMs `net8.0-windows;net10.0-windows`, `IsPackable`
-   `false`, `IsTestProject` `true`, `OutputType` `Exe`) under `/tests/`, and
-   `samples/Barbatos.Wpf.Xyz.Sample` under `/samples/`.
+7. `tests/Barbatos.Wpf.Xyz.UnitTests` (TFMs `net8.0-windows;net10.0-windows;net11.0-windows`,
+   `IsPackable` `false`, `IsTestProject` `true`, `OutputType` `Exe`) under `/tests/`, with one
+   CI step per TFM, and `samples/Barbatos.Wpf.Xyz.Sample` under `/samples/`.
 8. Root `README.md` package table, root `API-REFERENCE.md` package list, the package and XAML
    tables in `CLAUDE.md`, and the project template if it should offer the package
    (`barbatos-templates`).

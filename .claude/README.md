@@ -29,7 +29,7 @@ CLAUDE.md                  always loaded - what the repo is, build/test, non-neg
 
 | Rule | Loads for | Point it makes |
 | --- | --- | --- |
-| [`library-code.md`](rules/library-code.md) | `src/**/*.cs`, `src/**/*.xaml` | Public API discipline, DI entry points, C# 14 across net8/9/10, control `Loaded` guards and leak tests, no `InternalsVisibleTo`, definition of done |
+| [`library-code.md`](rules/library-code.md) | `src/**/*.cs`, `src/**/*.xaml` | Public API discipline, DI entry points, C# 14 across net8/9/10/11, control `Loaded` guards and leak tests, no `InternalsVisibleTo`, definition of done |
 | [`csharp-style.md`](rules/csharp-style.md) | `*.cs` in `src/`, `tests/`, `samples/`, `templates/`; `.editorconfig` | File header, naming, braces, nullable, `var`, comment voice, what never to change in `.editorconfig` |
 | [`tests.md`](rules/tests.md) | `tests/**` | Per-TFM test runs, STA helpers, leak tests |
 | [`docs.md`](rules/docs.md) | Package and root `README.md` / `API-REFERENCE.md`, `templates/README.md` | README vs API-REFERENCE split, menu anchors, house voice |

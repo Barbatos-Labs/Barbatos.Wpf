@@ -22,15 +22,15 @@ for the feature's domain knowledge load the matching feature skill.
    the app constructs itself — Valee's `Form` / `Field<T>` are built by their ViewModel and need
    no registration.
 
-## Language features across net8 / net9 / net10
+## Language features across net8 / net9 / net10 / net11
 
-`LangVersion` is 14.0 everywhere, but every library compiles for three runtimes.
+`LangVersion` is 14.0 everywhere, but every library compiles for four runtimes.
 
 - Compiler-only features are fine on every TFM: `field`, `extension(...)` blocks, `nameof` over
   unbound generics, `obj?.Prop = value`, collection expressions, primary constructors,
   `required`, list patterns, `partial` properties.
 - Anything whose *type* ships with the runtime must be guarded with `#if NET9_0_OR_GREATER` /
-  `#if NET10_0_OR_GREATER` or not used — `System.Threading.Lock` is the usual trap.
+  `#if NET10_0_OR_GREATER` / `#if NET11_0_OR_GREATER` or not used — `System.Threading.Lock` is the usual trap.
 
 ## DI entry points
 
@@ -90,7 +90,7 @@ for the feature's domain knowledge load the matching feature skill.
 
 ## Done means
 
-All three TFMs build with no new warnings; tests run per TFM (`barbatos-wpf-testing`); the
+All four TFMs build with no new warnings; tests run per TFM (`barbatos-wpf-testing`); the
 package's `README.md` **and** `API-REFERENCE.md` are updated, plus the root `API-REFERENCE.md` for
 a new or removed namespace (`barbatos-docs-sync`); the sample
 demonstrates the feature; a template under `templates/` is updated if the scaffolded shape

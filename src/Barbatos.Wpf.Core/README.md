@@ -106,8 +106,8 @@ of `Barbatos.Wpf.Core`, there is nothing else to install.
 
 > [!IMPORTANT]
 > **Your app's `<TargetFramework>` must include the Windows SDK version suffix** —
-> `net8.0-windows10.0.17763.0` / `net9.0-windows10.0.17763.0` / `net10.0-windows10.0.17763.0` —
-> not the bare `net8.0-windows` form. A Target Framework Moniker (TFM) like
+> `net8.0-windows10.0.17763.0` / `net9.0-windows10.0.17763.0` / `net10.0-windows10.0.17763.0` /
+> `net11.0-windows10.0.17763.0` — not the bare `net8.0-windows` form. A Target Framework Moniker (TFM) like
 > `net10.0-windows10.0.17763.0` has three parts: `net10.0` (the .NET version), `-windows` (opts
 > into Windows-only APIs — Win32, WPF, the registry, ... — beyond the cross-platform BCL), and
 > `10.0.17763.0` (the Windows SDK version the `-windows` APIs are projected from). That last
