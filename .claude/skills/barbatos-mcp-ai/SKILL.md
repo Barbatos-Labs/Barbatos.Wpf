@@ -340,7 +340,9 @@ Load `barbatos-package-authoring` too. Feature-specific checklist:
   `IWpfInitializeService.Initialize` may throw - startup has no try/catch.
 - **Version lockstep:** `Microsoft.Extensions.AI`, `.Abstractions` and `.OpenAI` are pinned in
   `Directory.Packages.props` to the floor `ModelContextProtocol.Core` depends on - bump them
-  together or restore fails with `NU1605`.
+  together or restore fails with `NU1605`. `OpenAI` stays on the exact version
+  `Microsoft.Extensions.AI.OpenAI` depends on; a newer one compiles and can still fail at run
+  time.
 - Tests register fakes before `ConfigureMcp` and resolve the internal implementation through DI
   (per CLAUDE.md, no `InternalsVisibleTo`) - [patterns.md](patterns.md#testing). Some launch
   `cmd.exe`; run per TFM (`barbatos-wpf-testing`).

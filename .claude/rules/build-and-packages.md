@@ -20,7 +20,9 @@ packages when missed:
   outside the repo, where no `Directory.Packages.props` applies — never strip its `Version=`
   attributes, and never build it in place (`NU1008`). `Microsoft.Extensions.AI*` stays in
   lockstep with the floor `ModelContextProtocol.Core` depends on — bump them together or restore
-  fails with `NU1605` (the comment above those entries says which floor).
+  fails with `NU1605` (the comment above those entries says which floor). `OpenAI` stays on the
+  exact version `Microsoft.Extensions.AI.OpenAI` was built against: a newer one compiles and can
+  still fail at run time.
 - **The packages that ship with each .NET release are versioned per TFM.**
   `Microsoft.Extensions.*`, `Microsoft.AspNetCore.SignalR.Client` and `System.Management` are
   listed twice in `Directory.Packages.props`: 11.0 in the `net11.0` `ItemGroup`, the newest 10.0
