@@ -1,6 +1,6 @@
 ---
 name: barbatos-package-authoring
-description: "Change the Barbatos.Wpf libraries in src/ and their build - public API design (ConfigureXxx on WpfAppBuilder, AddXxx/UseXxx, TryAdd*, Setup.Resolve, Validate(), [Obsolete] renames), csproj/TFMs, Directory.Packages.props, C# 14 on net8/9/10, XmlnsDefinition, strong naming and the NuGet release workflow. Use when adding or reviewing public API, deprecating a member, adding a dependency to a library or a new package, preparing a release or version bump (every file that pins it), or when restore fails with NU1605/NU1008, nuget.org still shows the old version, or a new aq: control is not found in XAML. For app-side use, load the feature skill. Vietnamese prompts too - thêm API công khai, sửa thư viện trong src, đánh dấu lỗi thời, thêm gói NuGet, phát hành phiên bản mới, tăng version, ký strong name."
+description: "Change the Barbatos.Wpf libraries in src/ and their build - public API design (ConfigureXxx on WpfAppBuilder, AddXxx/UseXxx, TryAdd*, Setup.Resolve, Validate(), [Obsolete] renames), csproj/TFMs, Directory.Packages.props, C# 14 on net8/9/10/11, XmlnsDefinition, strong naming and the NuGet release workflow. Use when adding or reviewing public API, deprecating a member, adding a dependency to a library or a new package, preparing a release or version bump (every file that pins it), or when restore fails with NU1605/NU1008, nuget.org still shows the old version, or a new aq: control is not found in XAML. For app-side use, load the feature skill. Vietnamese prompts too - thêm API công khai, sửa thư viện trong src, đánh dấu lỗi thời, thêm gói NuGet, phát hành phiên bản mới, tăng version, ký strong name."
 ---
 
 # Changing the Barbatos.Wpf libraries
@@ -209,15 +209,15 @@ Each Aquarius-family package maps every CLR namespace onto one URI in its `Assem
 - Core has no URI mapping: XAML reaches it with `clr-namespace:`, as the template's and samples'
   `App.xaml` do with `xmlns:hosting="clr-namespace:Barbatos.Wpf.Hosting;assembly=Barbatos.Wpf.Core"`.
 
-## C# 14 on three runtimes
+## C# 14 on four runtimes
 
 `LangVersion` is `14.0` (from `Directory.Build.props`) but every library compiles for net8,
-net9 and net10. Compiler-only features (`field`, `extension(...)` blocks, collection
+net9, net10 and net11. Compiler-only features (`field`, `extension(...)` blocks, collection
 expressions, primary constructors, `required`, list patterns, `obj?.Prop = value`) work on all
-three. Anything whose *type* ships in the runtime needs `#if NET9_0_OR_GREATER` /
-`#if NET10_0_OR_GREATER` or is not used. `src/` currently has no such guard: locking uses
+four. Anything whose *type* ships in the runtime needs `#if NET9_0_OR_GREATER` /
+`#if NET10_0_OR_GREATER` / `#if NET11_0_OR_GREATER` or is not used. `src/` currently has no such guard: locking uses
 `readonly object _fileLock = new();` + `lock (_fileLock)` (`PreferencesImplementation.cs`), not
-`System.Threading.Lock`. A build only proves this if all three TFMs compiled.
+`System.Threading.Lock`. A build only proves this if all four TFMs compiled.
 
 ## Removing, renaming and other breaks
 
@@ -250,13 +250,17 @@ Detail and the reasons: [build-and-release.md](build-and-release.md). The rules 
   `GeneratePackageOnBuild`, `UseWPF`, `CommonTags`, `Description`, `RootNamespace`,
   `PackageIconSourceFile`, a commented `NoWarn`, and its references. Never set `LangVersion`,
   `Nullable`, `ImplicitUsings` or a version there.
-- Core uses `net10.0-windows10.0.17763.0;net9.0-windows10.0.17763.0;net8.0-windows10.0.17763.0`
-  (WinRT projections for toasts); the other three use bare `netX.0-windows`. Per CLAUDE.md, never
+- Core uses `net11.0-windows10.0.17763.0;net10.0-windows10.0.17763.0;net9.0-windows10.0.17763.0;net8.0-windows10.0.17763.0`
+  (WinRT projections for toasts); the other three use bare `netX.0-windows`. Building net11 needs
+  the .NET 11 SDK. Per CLAUDE.md, never
   add a `netstandard`/`net6`/`net7` target or a shim for one.
 - A non-Core package overrides `CommonTags` wholesale; the shared value is Core's tag list, whose
   words would mislead NuGet search for any other package.
 - Versions only in `Directory.Packages.props`. `Microsoft.Extensions.AI*` moves with the floor
-  `ModelContextProtocol.Core` depends on (the comment above them names it).
+  `ModelContextProtocol.Core` depends on (the comment above them names it). The packages that
+  ship with each .NET release (`Microsoft.Extensions.*`, the SignalR client, `System.Management`)
+  are versioned per TFM - 11.0 for net11, the newest 10.0 patch for net8-net10 - in two
+  conditioned `ItemGroup`s ([build-and-release.md](build-and-release.md#dependencies-and-restore)).
 - Every new `NoWarn` code gets a comment naming the exact reflection call and why it is
   inherently dynamic. WPF is never trimmed, but the analyzers run on every project.
 - **A project whose name contains `Test` is a test project** (`Directory.Build.props` decides
@@ -307,7 +311,7 @@ Detail and the reasons: [build-and-release.md](build-and-release.md). The rules 
 2. Reachable through DI (`ConfigureXxx`, or `AddXxx`/`UseXxx`); replaceable pieces `TryAdd*`.
 3. Type design follows the table; no `InternalsVisibleTo`; renames keep an `[Obsolete]` twin.
 4. XML docs with `<remarks>`; `XmlnsDefinition` for any new XAML namespace.
-5. Builds for all three TFMs with no new warnings; any new `NoWarn` commented.
+5. Builds for all four TFMs with no new warnings; any new `NoWarn` commented.
 6. Tests added and run per TFM (`barbatos-wpf-testing`).
 7. `src/<Package>/README.md` **and** `API-REFERENCE.md` updated; root `README.md` if a summary,
    the package list or the templates changed; root `API-REFERENCE.md` if a namespace was added or

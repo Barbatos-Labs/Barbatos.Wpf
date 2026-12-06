@@ -140,8 +140,9 @@ public static class WpfProgram
             .UseVersionTracking());
 
         // Seeds one MCP server that works with zero setup: NuGet's own MCP server, launched via
-        // `dotnet dnx` (.NET 10's tool-exec command, the .NET-tool equivalent of `npx`) - no
-        // Node.js/npm required, since building this repo already requires the .NET 10 SDK.
+        // `dotnet dnx` (the tool-exec command .NET 10 introduced, the .NET-tool equivalent of
+        // `npx`) - no Node.js/npm required, since building this repo already requires the .NET 11
+        // SDK.
         // Verified directly (`dotnet dnx NuGet.Mcp.Server --version 1.4.16 --yes`) rather than
         // assumed - note the separate `--version` flag, not an `@version`-suffixed package id;
         // the latter failed to resolve against a real dnx install even for a version that does

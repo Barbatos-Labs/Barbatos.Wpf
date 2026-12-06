@@ -27,10 +27,10 @@ build/      package icons
 
 | Package | TFMs | Depends on | Owns |
 | --- | --- | --- | --- |
-| `Barbatos.Wpf.Core` | `net{8,9,10}.0-windows10.0.17763.0` | MEDI + configuration/options/logging + Hosting.Abstractions, MEAI, MCP SDK, Agent Framework, OpenAI, Anthropic, System.ClientModel, SignalR client, Castle.Core, CommunityToolkit.Mvvm, Toolkit.Uwp.Notifications, System.Management | Hosting, LifecycleEvents, Dispatching, Essentials (namespaces `ApplicationModel`, `ApplicationModel.Communication`, `Devices`, `Devices.Sensors`, `Networking`, `Storage` — there is no `Barbatos.Wpf.Essentials` namespace), Dialogs, Tray, Power, Startup, Input, Notifications, PushNotifications, SingleInstance, Apsu, Mcp (+ `Mcp.Providers`) |
-| `Barbatos.Wpf.Aquarius` | `net{8,9,10}.0-windows` | **`CommunityToolkit.Mvvm` + `Microsoft.Extensions.DependencyInjection.Abstractions` + `Options` only** | Reactivity, Composition, Xaml, Animation |
-| `Barbatos.Wpf.AquariusRouter` | `net{8,9,10}.0-windows` | → Aquarius (ProjectReference), same three packages | Matching, Routing, Searching, Xaml |
-| `Barbatos.Wpf.AquariusValee` | `net{8,9,10}.0-windows` | → Aquarius (ProjectReference), `CommunityToolkit.Mvvm` | Validation, Rules, Xaml |
+| `Barbatos.Wpf.Core` | `net{8,9,10,11}.0-windows10.0.17763.0` | MEDI + configuration/options/logging + Hosting.Abstractions, MEAI, MCP SDK, Agent Framework, OpenAI, Anthropic, System.ClientModel, SignalR client, Castle.Core, CommunityToolkit.Mvvm, Toolkit.Uwp.Notifications, System.Management | Hosting, LifecycleEvents, Dispatching, Essentials (namespaces `ApplicationModel`, `ApplicationModel.Communication`, `Devices`, `Devices.Sensors`, `Networking`, `Storage` — there is no `Barbatos.Wpf.Essentials` namespace), Dialogs, Tray, Power, Startup, Input, Notifications, PushNotifications, SingleInstance, Apsu, Mcp (+ `Mcp.Providers`) |
+| `Barbatos.Wpf.Aquarius` | `net{8,9,10,11}.0-windows` | **`CommunityToolkit.Mvvm` + `Microsoft.Extensions.DependencyInjection.Abstractions` + `Options` only** | Reactivity, Composition, Xaml, Animation |
+| `Barbatos.Wpf.AquariusRouter` | `net{8,9,10,11}.0-windows` | → Aquarius (ProjectReference), same three packages | Matching, Routing, Searching, Xaml |
+| `Barbatos.Wpf.AquariusValee` | `net{8,9,10,11}.0-windows` | → Aquarius (ProjectReference), `CommunityToolkit.Mvvm` | Validation, Rules, Xaml |
 
 **Aquarius has no dependency on Core** and must stay that way — it is installable standalone.
 The two `src/` → `src/` references (Router → Aquarius, Valee → Aquarius) were each confirmed
@@ -58,8 +58,8 @@ dotnet build Barbatos.Wpf.slnx -c Debug
 
 `GeneratePackageOnBuild` is on for every `src/` project, so a plain build also produces packages.
 
-> **Never judge a change from a bare `dotnet test`.** Both TFMs run in parallel against one
-> real per-user store (`Preferences`/`SecureStorage` land in `%LocalAppData%`), and the WPF
+> **Never judge a change from a bare `dotnet test`.** A project's TFMs run in parallel against
+> one real per-user store (`Preferences`/`SecureStorage` land in `%LocalAppData%`), and the WPF
 > STA/`Application.Current` helpers are process-wide. A combined run produces spurious
 > failures — and a full-suite run is known to abort on some machines, which reads as a false
 > green.
@@ -73,7 +73,7 @@ dotnet test tests/Barbatos.Wpf.Aquarius.UnitTests -f net8.0-windows --filter "Fu
 
 Core's test project uses the SDK-suffixed TFMs, so `-f` must name them exactly — a bare
 `net10.0-windows` fails with `NETSDK1005`. The other three test projects use the bare form
-(`net8.0-windows`, `net10.0-windows`).
+(`net8.0-windows`, `net10.0-windows`, `net11.0-windows`).
 
 ```bash
 dotnet run --project samples/Barbatos.Wpf.Core.Sample
@@ -86,11 +86,11 @@ dotnet run --project samples/Barbatos.Wpf.Core.Sample
 The file-specific detail behind each of these loads with the matching rule
 (`library-code`, `csharp-style`, `tests`, `build-and-packages`).
 
-- **.NET 8, 9, 10 only.** Never add a `netstandard`, `net6` or `net7` target or a shim for one.
+- **.NET 8, 9, 10, 11 only.** Never add a `netstandard`, `net6` or `net7` target or a shim for one.
   Consumers of **Core** must use the SDK-suffixed TFM (`net10.0-windows10.0.17763.0`) — the bare
   form resolves to `windows7.0`, which has no WinRT projections and no Core asset, so restoring
   Core fails (`NU1201` through a `ProjectReference`, `NU1202` through a `PackageReference`).
-- **C# 14 everywhere, three runtimes underneath.** Compiler-only features (`field`, extension
+- **C# 14 everywhere, four runtimes underneath.** Compiler-only features (`field`, extension
   members, collection expressions, primary constructors, `required`, …) are fine on every TFM;
   anything whose *type* ships with the runtime (`System.Threading.Lock`) needs
   `#if NET9_0_OR_GREATER` or is not used.
@@ -111,7 +111,9 @@ The file-specific detail behind each of these loads with the matching rule
 - **Central Package Management.** All versions live in `Directory.Packages.props`. The one
   deliberate exception is the `barbatos-wpf-app` template's `.csproj`, which pins `Version=`
   because it is generated outside the repo. `Microsoft.Extensions.AI*` moves in lockstep with
-  `ModelContextProtocol.Core`'s floor.
+  `ModelContextProtocol.Core`'s floor. The packages that ship with each .NET release
+  (`Microsoft.Extensions.*`, the SignalR client, `System.Management`) are versioned per TFM:
+  11.0 for net11, 10.0 for net8-net10 — two `ItemGroup`s that move together.
 - **`.editorconfig` is the style authority** (except `var`: follow the code), including the MIT
   header on every new `.cs` file in `src/` and `tests/`.
 

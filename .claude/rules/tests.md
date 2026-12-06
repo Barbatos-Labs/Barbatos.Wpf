@@ -10,15 +10,15 @@ trusting a result — it has the helpers' exact API and the leak-test rules.
 
 ## Running — never trust a bare `dotnet test`
 
-Both TFMs run in parallel against one real per-user store (`Preferences` / `SecureStorage` in
-`%LocalAppData%`), and the WPF helpers share a process-wide `Application.Current`, so a combined
-run fails spuriously — and a full-suite run can abort, which reads as a false green. Run one
-project and one TFM at a time:
+A project's TFMs run in parallel against one real per-user store (`Preferences` /
+`SecureStorage` in `%LocalAppData%`), and the WPF helpers share a process-wide
+`Application.Current`, so a combined run fails spuriously — and a full-suite run can abort,
+which reads as a false green. Run one project and one TFM at a time:
 
 | Project | `-f` values |
 | --- | --- |
-| `tests/Barbatos.Wpf.Core.UnitTests` | `net8.0-windows10.0.17763.0`, `net10.0-windows10.0.17763.0` (a bare `net10.0-windows` fails with `NETSDK1005`) |
-| `tests/Barbatos.Wpf.Aquarius.UnitTests`, `…AquariusRouter.UnitTests`, `…AquariusValee.UnitTests` | `net8.0-windows`, `net10.0-windows` |
+| `tests/Barbatos.Wpf.Core.UnitTests` | `net8.0-windows10.0.17763.0`, `net10.0-windows10.0.17763.0`, `net11.0-windows10.0.17763.0` (a bare `net10.0-windows` fails with `NETSDK1005`) |
+| `tests/Barbatos.Wpf.Aquarius.UnitTests`, `…AquariusRouter.UnitTests`, `…AquariusValee.UnitTests` | `net8.0-windows`, `net10.0-windows`, `net11.0-windows` |
 
 ```bash
 dotnet test tests/Barbatos.Wpf.Aquarius.UnitTests -f net8.0-windows --filter "FullyQualifiedName~KeepAliveTests"

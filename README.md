@@ -115,14 +115,19 @@ the schema mechanism, `INotifyDataErrorInfo`-native error display, and
 </tr>
 </table>
 
-All packages share the same `Barbatos.Wpf` root C# namespace and target .NET 8, 9 and 10.
+All packages share the same `Barbatos.Wpf` root C# namespace and target .NET 8, 9, 10 and 11.
 `Barbatos.Wpf.Aquarius`, `Barbatos.Wpf.AquariusRouter` and `Barbatos.Wpf.AquariusValee` target
-`net8.0-windows`/`net9.0-windows`/`net10.0-windows`. `Barbatos.Wpf.Core` targets the SDK-suffixed
-`net8.0-windows10.0.17763.0`/`net9.0-windows10.0.17763.0`/`net10.0-windows10.0.17763.0`, and an
-app that references it must use the suffixed form too (`net10.0-windows10.0.17763.0`): the bare
+`net8.0-windows`/`net9.0-windows`/`net10.0-windows`/`net11.0-windows`. `Barbatos.Wpf.Core`
+targets the SDK-suffixed `net8.0-windows10.0.17763.0`/`net9.0-windows10.0.17763.0`/
+`net10.0-windows10.0.17763.0`/`net11.0-windows10.0.17763.0`, and an app that references it must
+use the suffixed form too (`net10.0-windows10.0.17763.0`): the bare
 `net10.0-windows` resolves to the `windows7.0` baseline, which has no WinRT projections (Core's
 toast notifications need them) and no Core asset, so restoring Core fails (`NU1202` through a
 `PackageReference`, `NU1201` through a `ProjectReference`).
+Each target framework gets the `Microsoft.Extensions.*` line built for it: `net11.0` depends on
+the 11.0 packages (and on none of those .NET 11 already ships in its shared framework, such as
+`DependencyInjection.Abstractions` and `Options`), while `net8.0`-`net10.0` stay on the 10.0
+line, because the 11.0 packages no longer ship `net8.0`/`net9.0` builds.
 `Barbatos.Wpf.AquariusRouter` and `Barbatos.Wpf.AquariusValee` both additionally depend on
 `Barbatos.Wpf.Aquarius` itself (the same way `vue-router`/`vee-validate` each depend on `vue`) -
 install Aquarius alongside either one.

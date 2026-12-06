@@ -14,41 +14,85 @@
     <PackageVersion Include="Castle.Core" Version="5.2.1" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Microsoft.Agents.AI" Version="1.26.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.14" />
     <!-- 10.11.0 is the floor ModelContextProtocol.Core 2.3.0 depends on; keep these in lockstep
          with it so central pinning doesn't produce an NU1605 downgrade. -->
     <PackageVersion Include="Microsoft.Extensions.AI" Version="10.11.0" />
     <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
     <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
-    <!-- Abstractions on its own (not the full container) is what Barbatos.Wpf.Aquarius and
-         Barbatos.Wpf.AquariusRouter reference: they only need IServiceCollection/ServiceDescriptor
-         to offer AddAquarius()/AddAquariusRouter(), never a container implementation of their own. -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Abstractions" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.FileProviders.Physical" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
-    <!-- Sample-only: the Core sample's debug-output provider, so the failures Core reports only
-         through ILogger (a refused global hotkey, a failed periodic run, a push connect error)
-         show up in the debugger. No src/ project may reference it. -->
-    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.14" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.403" />
     <PackageVersion Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.3.0" />
     <PackageVersion Include="OpenAI" Version="2.14.0" />
     <PackageVersion Include="System.ClientModel" Version="1.16.0" />
-    <PackageVersion Include="System.Management" Version="10.0.14" />
     <PackageVersion Include="coverlet.collector" Version="10.1.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.2" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+  </ItemGroup>
+
+  <!--
+    The packages that ship with each .NET release - Microsoft.Extensions.*, the SignalR client and
+    System.Management - take their version from the target framework being built, so the two
+    ItemGroups below list the same packages and must stay in step with each other.
+
+    Their 11.0 line ships no net8.0 or net9.0 assets (and the SignalR client none for net10.0
+    either): on those frameworks NuGet would fall back to the netstandard2.0 build, and every app
+    would get "Microsoft.Extensions.X 11.0.0 doesn't support net8.0 and has not been tested with
+    it" from the package's buildTransitive targets. So net11.0 gets the 11.0 line and the older
+    frameworks keep the newest 10.0 patch - the same per-framework split Microsoft.Extensions.AI
+    11.0 makes in its own dependency groups. Microsoft.SourceLink.GitHub stays on 10.0 above for
+    the same reason: its 11.0 line drags System.IO.Hashing 11.0 into the net8.0/net9.0 builds.
+
+    On net11.0 several of these are part of Microsoft.NETCore.App itself
+    (DependencyInjection.Abstractions, Options, Logging.Abstractions, Hosting.Abstractions,
+    Diagnostics.Abstractions): the SDK prunes them, so they never reach the net11.0 dependency
+    group of a .nupkg. They stay listed here because every PackageReference still needs a
+    PackageVersion (NU1010).
+
+    The conditions sit on ItemGroups, not on properties: items are evaluated after the whole
+    project body, so a single-target project's own <TargetFramework> (the samples) is already
+    visible here, and restore resolves PackageVersion once per target framework.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == '' or !$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <!-- Abstractions on its own (not the full container) is what Barbatos.Wpf.Aquarius and
+         Barbatos.Wpf.AquariusRouter reference: they only need IServiceCollection/ServiceDescriptor
+         to offer AddAquarius()/AddAquariusRouter(), never a container implementation of their own. -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.FileProviders.Physical" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+    <!-- Sample-only: the Core sample's debug-output provider, so the failures Core reports only
+         through ILogger (a refused global hotkey, a failed periodic run, a push connect error)
+         show up in the debugger. No src/ project may reference it. -->
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.15" />
+    <PackageVersion Include="System.Management" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.FileProviders.Physical" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
+    <PackageVersion Include="System.Management" Version="11.0.0" />
   </ItemGroup>
 </Project>

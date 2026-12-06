@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <PackageId>Barbatos.Wpf.Aquarius</PackageId>
-    <TargetFrameworks>net10.0-windows;net9.0-windows;net8.0-windows</TargetFrameworks>
+    <TargetFrameworks>net11.0-windows;net10.0-windows;net9.0-windows;net8.0-windows</TargetFrameworks>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <UseWPF>true</UseWPF>
     <!-- Full override, not an append to the shared $(CommonTags) - that shared value bakes in
