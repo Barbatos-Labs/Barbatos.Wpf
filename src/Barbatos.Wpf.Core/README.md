@@ -1811,6 +1811,20 @@ await mcpServerRegistry.SignOutAsync("Linear");
 The sample's "AI Chat + MCP" tab has this wired to a text box and two buttons, so you can point it
 at a real hosted server and watch the whole round trip.
 
+Worth being explicit about one limit: **an authorization server that publishes no OAuth metadata
+document is refused.** The 2025-03-26 MCP spec let a client guess such a server's endpoints, but
+then nothing confirms the server supports PKCE, so since `ModelContextProtocol.Core` 2.4.0 the SDK
+no longer guesses unless the app opts in. The connect fails, and `McpServerStatus.LastError`
+carries the SDK's reason ("Authorization server metadata could not be discovered, so PKCE support
+could not be verified"). The opt-in is a process-wide `AppContext` switch, so `McpOAuthOptions`
+deliberately does not mirror it - one per-server property would quietly lower the bar for every
+server. Turn it on only for a server whose PKCE support you have confirmed yourself, before
+`builder.Build()` (seed servers connect inside it):
+
+```csharp
+AppContext.SetSwitch("ModelContextProtocol.Authentication.AllowLegacyOAuthMetadataFallback", true);
+```
+
 | Type | Role |
 | --- | --- |
 | `IMcpServerRegistry` | Connects to MCP servers (stdio child process or HTTP), aggregates their tools. Runtime-mutable (`AddServerAsync`/`RemoveServerAsync`/`SignOutAsync`), not just a fixed config list - build your own "add an MCP server" settings UI on top if your app should let the end user do that themselves, the same way Claude Desktop/Cursor do. |

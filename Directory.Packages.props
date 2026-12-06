@@ -6,24 +6,30 @@
     <NuGetAuditLevel>moderate</NuGetAuditLevel>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Anthropic" Version="13.3.0" />
+    <PackageVersion Include="Anthropic" Version="13.17.0" />
     <PackageVersion Include="Barbatos.i18n" Version="1.2.0" />
     <PackageVersion Include="Barbatos.i18n.DependencyInjection" Version="1.2.0" />
     <PackageVersion Include="Barbatos.i18n.Json" Version="1.2.0" />
     <PackageVersion Include="Barbatos.i18n.Wpf" Version="1.2.0" />
     <PackageVersion Include="Castle.Core" Version="5.2.1" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Agents.AI" Version="1.26.0" />
-    <!-- 10.11.0 is the floor ModelContextProtocol.Core 2.3.0 depends on; keep these in lockstep
-         with it so central pinning doesn't produce an NU1605 downgrade. -->
+    <PackageVersion Include="Microsoft.Agents.AI" Version="1.28.0" />
+    <!-- 10.11.0 is the floor ModelContextProtocol.Core 2.4.1 (and Microsoft.Agents.AI 1.28.0)
+         depends on; keep these in lockstep with it so central pinning doesn't produce an NU1605
+         downgrade. Not the 11.0 line: Microsoft.Extensions.AI 11.0 makes net10.0 depend on the
+         11.0 Microsoft.Extensions.* packages, which the per-framework split below keeps off
+         net8.0-net10.0. -->
     <PackageVersion Include="Microsoft.Extensions.AI" Version="10.11.0" />
     <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
     <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.403" />
     <PackageVersion Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
-    <PackageVersion Include="ModelContextProtocol.Core" Version="2.3.0" />
+    <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.1" />
+    <!-- The exact version Microsoft.Extensions.AI.OpenAI 10.11.0 was built against: that adapter
+         calls into OpenAI's own types, so a newer OpenAI under an older adapter can compile and
+         still fail at run time. Move it only together with Microsoft.Extensions.AI.OpenAI. -->
     <PackageVersion Include="OpenAI" Version="2.14.0" />
-    <PackageVersion Include="System.ClientModel" Version="1.16.0" />
+    <PackageVersion Include="System.ClientModel" Version="1.17.0" />
     <PackageVersion Include="coverlet.collector" Version="10.1.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.2" />

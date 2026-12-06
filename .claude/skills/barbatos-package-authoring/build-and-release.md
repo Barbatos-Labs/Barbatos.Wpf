@@ -138,6 +138,11 @@ When code is ported (not just its API shape) from another project, its notice be
 - `NuGetAudit` is on at level `moderate`: a vulnerable package warns at restore.
 - `Microsoft.Extensions.AI`, `.AI.Abstractions` and `.AI.OpenAI` are pinned to the floor
   `ModelContextProtocol.Core` depends on; the comment above them names it. Bump them together.
+  They stay on the 10.x line: `Microsoft.Extensions.AI` 11.0 makes net10.0 depend on the 11.0
+  `Microsoft.Extensions.*` packages, which the per-TFM split keeps off net8-net10.
+- `OpenAI` is pinned to the exact version `Microsoft.Extensions.AI.OpenAI` depends on (its
+  `.nuspec` names it). The adapter calls into OpenAI's own types, so a newer `OpenAI` under an
+  older adapter compiles and can still throw `MissingMethodException` at run time.
 - `nuget.config` lists only nuget.org and maps `*` to it under `packageSourceMapping`. A package
   from any other feed needs a new source **and** a mapping entry.
 - What each package references today, which is what a consumer inherits transitively:

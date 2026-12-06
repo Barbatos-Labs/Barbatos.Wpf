@@ -321,6 +321,7 @@ provider support varies. **`ChatMessage.Text` reflects only `TextContent`**: a t
 | "configured for OAuth but no IMcpAuthorizationHandler is registered" | an `IMcpAuthorizationHandler` registered before `ConfigureMcp` resolved to `null` | register a real handler, or none so the browser default is used |
 | "Could not listen for the OAuth redirect ... port may already be in use" | a fixed `RedirectUri` port is taken | leave `RedirectUri` null unless the server demands it |
 | Sign-in "timed out after 5 minutes" / "No browser could be opened" | user left the tab; `ILauncher.OpenAsync` returned false | report it, offer retry; `Timeout` on a self-registered handler |
+| OAuth server fails with "Authorization server metadata could not be discovered, so PKCE support could not be verified" | the authorization server publishes no metadata document (2025-03-26-era); `ModelContextProtocol.Core` 2.4+ no longer guesses its endpoints | the app may set `AppContext.SetSwitch("ModelContextProtocol.Authentication.AllowLegacyOAuthMetadataFallback", true)` before `Build()`, only for a server whose PKCE support it has confirmed; never set it inside the library |
 | Signed out but tools still work | `SignOutAsync` forgets tokens only | also `RemoveServerAsync` |
 | Browser consent on every launch | `PersistTokens = false`, the server `Name` changed, or a custom store that doesn't persist | stable `Name` (e.g. the host) |
 | Changing `AiAgentOptions` at runtime does nothing | the cached agent is rebuilt only on `ConfigurationChanged` | per-run `ChatClientAgentRunOptions`, or `CreateAgentAsync` |
@@ -340,7 +341,9 @@ Load `barbatos-package-authoring` too. Feature-specific checklist:
   `IWpfInitializeService.Initialize` may throw - startup has no try/catch.
 - **Version lockstep:** `Microsoft.Extensions.AI`, `.Abstractions` and `.OpenAI` are pinned in
   `Directory.Packages.props` to the floor `ModelContextProtocol.Core` depends on - bump them
-  together or restore fails with `NU1605`.
+  together or restore fails with `NU1605`. `OpenAI` stays on the exact version
+  `Microsoft.Extensions.AI.OpenAI` depends on; a newer one compiles and can still fail at run
+  time.
 - Tests register fakes before `ConfigureMcp` and resolve the internal implementation through DI
   (per CLAUDE.md, no `InternalsVisibleTo`) - [patterns.md](patterns.md#testing). Some launch
   `cmd.exe`; run per TFM (`barbatos-wpf-testing`).

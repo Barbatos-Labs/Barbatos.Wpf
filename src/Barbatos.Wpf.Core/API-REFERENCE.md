@@ -1583,6 +1583,12 @@ are all discovered at connect time. HTTP transport only — `Validate()` rejects
 - **`PersistTokens`** (`bool`, default `true`) — whether tokens go through `IMcpTokenStore`.
 - **`Validate()`** — same pre-flight role as `McpServerDescriptor.Validate()`; called by it.
 
+An authorization server with no discoverable OAuth metadata fails to connect ("Authorization
+server metadata could not be discovered, so PKCE support could not be verified" in `LastError`)
+unless the app sets the process-wide `ModelContextProtocol.Authentication.AllowLegacyOAuthMetadataFallback`
+`AppContext` switch before `Build()`; there is no per-server property for it. See
+[Hosted servers that need a sign-in](README.md#hosted-servers-that-need-a-sign-in-oauth).
+
 ### `IMcpAuthorizationHandler` / `IMcpTokenStore`
 
 The two halves of the flow that need a desktop. Both are registered by `ConfigureMcp` with
